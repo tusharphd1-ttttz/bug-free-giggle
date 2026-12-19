@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A rose that says I love you</title>
+<meta name="theme-color" content="#0b0420">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#2d1058 0%,#14072e 55%,#060214 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cap{position:fixed;left:50%;bottom:calc(9% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(88vw,480px);text-align:center;font-size:14px;line-height:1.55;letter-spacing:.02em;color:rgba(232,218,255,.8);opacity:0;pointer-events:none;text-shadow:0 0 14px rgba(190,140,255,.6)}
+#cap.on{animation:cap 6.2s ease forwards}
+@keyframes cap{0%{opacity:0}18%{opacity:.9}75%{opacity:.9}100%{opacity:0}}
+#fin{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(24px,6vh,56px);opacity:0;pointer-events:none;transition:opacity 2.6s ease;background:radial-gradient(circle at 50% 50%,rgba(30,8,60,.25),rgba(6,2,20,.82) 75%);padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#fin.show{opacity:1;pointer-events:auto}
+#fin h1{margin:0;padding:0 5vw;text-align:center;font-family:"Dancing Script","Snell Roundhand","Segoe Script",cursive;font-weight:700;font-size:clamp(54px,14vw,170px);line-height:1.05;color:#fff;transform:scale(.82);transition:transform 3.2s cubic-bezier(.2,.8,.2,1);text-shadow:0 0 12px #ff8cc6,0 0 32px #ff3d93,0 0 70px #c026d3,0 0 130px #7c3aed}
+#fin.show h1{transform:scale(1);animation:glow 3.4s ease-in-out 3.2s infinite alternate}
+@keyframes glow{to{text-shadow:0 0 18px #ffb3da,0 0 46px #ff5aa5,0 0 95px #d946ef,0 0 170px #8b5cf6}}
+#rp{font:600 16px/1 system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,170,215,.55);border-radius:999px;padding:14px 32px;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 0 24px rgba(255,80,160,.35);transition:background .2s,box-shadow .2s}
+#rp:hover{background:rgba(255,80,160,.25);box-shadow:0 0 36px rgba(255,80,160,.6)}
+#rp:focus-visible{outline:2px solid #ffd1e8;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#fin h1{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="cap">POV: I coded you a rose that says “I love you” in 143 languages.</div>
+<div id="fin"><h1>i love you jaaan</h1><button id="rp" type="button">Replay</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const T=THREE,mob=matchMedia("(max-width:700px)").matches||/Mobi|Android/i.test(navigator.userAgent);
+const R=new T.WebGLRenderer({antialias:!mob,alpha:true,powerPreference:"high-performance"});
+const DPR=Math.min(devicePixelRatio||1,mob?1.5:2);
+R.setPixelRatio(DPR);document.body.insertBefore(R.domElement,document.body.firstChild);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,400);
+function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?62:50;cam.updateProjectionMatrix()}
+addEventListener("resize",rs);rs();
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+/* lights */
+S.add(new T.HemisphereLight(0xffd6ee,0x3a1060,.85));
+const key=new T.PointLight(0xffe0f0,1.1,40);S.add(key);
+const glow=new T.PointLight(0xff4d94,.9,7);glow.position.set(0,.6,0);S.add(glow);
+
+/* starfield with 4-point twinkling sparkles */
+const N=mob?900:1700,sp=new Float32Array(N*3),sph=new Float32Array(N),ssz=new Float32Array(N),ssp=new Float32Array(N),scl=new Float32Array(N*3),c0=new T.Color();
+for(let i=0;i<N;i++){const r=45+Math.random()*90,u=Math.random()*2-1,a=Math.random()*6.2832,s=Math.sqrt(1-u*u);
+sp.set([r*s*Math.cos(a),r*u,r*s*Math.sin(a)],i*3);sph[i]=Math.random()*6.28;ssz[i]=(Math.random()<.14?30:10)+Math.random()*8;ssp[i]=.8+Math.random()*2.4;
+c0.setHSL(.7+Math.random()*.18,.75,.78+Math.random()*.15);scl.set([c0.r,c0.g,c0.b],i*3)}
+const sg=new T.BufferGeometry();
+sg.setAttribute("position",new T.BufferAttribute(sp,3));sg.setAttribute("aPh",new T.BufferAttribute(sph,1));sg.setAttribute("aSz",new T.BufferAttribute(ssz,1));sg.setAttribute("aSp",new T.BufferAttribute(ssp,1));sg.setAttribute("aCol",new T.BufferAttribute(scl,3));
+const sU={uTime:{value:0},uDpr:{value:DPR}};
+const stars=new T.Points(sg,new T.ShaderMaterial({uniforms:sU,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+vertexShader:"attribute float aPh,aSz,aSp;attribute vec3 aCol;uniform float uTime,uDpr;varying vec3 vC;varying float vT;void main(){vC=aCol;vT=.3+.7*(.5+.5*sin(uTime*aSp+aPh));gl_PointSize=aSz*uDpr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+fragmentShader:"varying vec3 vC;varying float vT;void main(){vec2 p=gl_PointCoord*2.-1.;float d=dot(p,p);float core=exp(-d*14.);float s=exp(-abs(p.x)*26.-abs(p.y)*2.4)+exp(-abs(p.y)*26.-abs(p.x)*2.4);float a=(core*.9+s*.95)*vT;if(a<.01)discard;gl_FragColor=vec4(vC*a,a);}"}));
+stars.frustumCulled=false;S.add(stars);
+
+/* orbiting glowing particle trail */
+const TN=mob?120:190,tp=new Float32Array(TN*3),ta=new Float32Array(TN),tz=new Float32Array(TN);
+for(let i=0;i<TN;i++){const f=1-i/TN;ta[i]=Math.pow(f,1.5);tz[i]=f*36+5}
+const tg=new T.BufferGeometry();tg.setAttribute("position",new T.BufferAttribute(tp,3));tg.setAttribute("aAl",new T.BufferAttribute(ta,1));tg.setAttribute("aSz",new T.BufferAttribute(tz,1));
+const trail=new T.Points(tg,new T.ShaderMaterial({uniforms:{uDpr:{value:DPR}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+vertexShader:"attribute float aAl,aSz;uniform float uDpr;varying float vA;void main(){vA=aAl;gl_PointSize=aSz*uDpr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+fragmentShader:"varying float vA;void main(){vec2 p=gl_PointCoord*2.-1.;float g=exp(-dot(p,p)*5.)*vA;vec3 c=mix(vec3(.5,.3,1.),vec3(1.,.78,.95),vA);gl_FragColor=vec4(c*g,g);}"}));
+trail.frustumCulled=false;S.add(trail);
+function updTrail(t){const cx=Math.cos(.55),sx=Math.sin(.55);for(let i=0;i<TN;i++){const a=t*.9-i*.034,r=4.6+.35*Math.sin(a*2.3);const x=r*Math.cos(a),y=1.1*Math.sin(a*1.7+.5),z=r*Math.sin(a);
+tp[i*3]=x;tp[i*3+1]=y*cx-z*sx+.2;tp[i*3+2]=y*sx+z*cx}tg.attributes.position.needsUpdate=true}
+
+/* rose */
+const G=new T.Group();S.add(G);
+const PH=["আমি তোমাকে ভালোবাসি","I love you","Je t’aime","Te quiero","Ich liebe dich","أحبك","愛してる","사랑해","मुझे तुमसे प्यार है","Ti amo","Eu te amo","Seni seviyorum","Я тебя люблю","我爱你"];
+const FONT='"Noto Sans Bengali","Noto Sans Arabic","Noto Sans JP","Noto Sans KR","Noto Sans Devanagari","Nirmala UI","Segoe UI",system-ui,sans-serif';
+const tipC=["#ffc2d8","#ffa6c6","#ff8fb8","#ff7aa8","#ff6a9c"],baseC=["#8a1040","#7a0c38","#6e0a34","#620830","#560628"];
+function mkTex(txt,k){const s=320,c=document.createElement("canvas");c.width=c.height=s;const x=c.getContext("2d");
+const g=x.createLinearGradient(0,0,0,s);g.addColorStop(0,tipC[k]);g.addColorStop(.55,"#e63b78");g.addColorStop(1,baseC[k]);x.fillStyle=g;x.fillRect(0,0,s,s);
+const h=x.createRadialGradient(s/2,s*.35,10,s/2,s*.35,s*.6);h.addColorStop(0,"rgba(255,220,235,.35)");h.addColorStop(1,"rgba(255,220,235,0)");x.fillStyle=h;x.fillRect(0,0,s,s);
+x.textAlign="center";x.textBaseline="middle";let fs=58;x.font="700 "+fs+"px "+FONT;const w=x.measureText(txt).width;if(w>s*.8){fs*=s*.8/w;x.font="700 "+fs+"px "+FONT}
+x.shadowColor="rgba(70,0,35,.8)";x.shadowBlur=7;x.fillStyle="rgba(255,244,250,.97)";x.fillText(txt,s/2,s*.44);
+const t=new T.CanvasTexture(c);t.anisotropy=4;return t}
+const ring=[{n:3,L:.8,c:.03,o:.3,r:.04},{n:5,L:1,c:.12,o:.6,r:.1},{n:6,L:1.25,c:.2,o:.9,r:.16},{n:7,L:1.5,c:.28,o:1.08,r:.22},{n:8,L:1.75,c:.35,o:1.22,r:.28}];
+const U=10,V=8,petals=[];let cnt=0;
+const idx=[];for(let a=0;a<U;a++)for(let c=0;c<V;c++){const i=a*(V+1)+c;idx.push(i,i+1,i+V+1,i+1,i+V+2,i+V+1)}
+for(let k=ring.length-1;k>=0;k--){const g=ring[k];for(let j=0;j<g.n;j++){
+const geo=new T.BufferGeometry(),uv=new Float32Array((U+1)*(V+1)*2);let q=0;
+for(let a=0;a<=U;a++)for(let c=0;c<=V;c++){uv[q++]=1-c/V;uv[q++]=a/U}
+geo.setAttribute("position",new T.BufferAttribute(new Float32Array((U+1)*(V+1)*3),3));geo.setAttribute("uv",new T.BufferAttribute(uv,2));geo.setIndex(idx);
+const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:mkTex(PH[cnt%PH.length],k),side:T.DoubleSide}));m.frustumCulled=false;G.add(m);
+petals.push({k,geo,phi:j*6.2832/g.n+k*1.9});cnt++}}
+const wd=u=>Math.pow(Math.sin(Math.PI*(.06+.88*u)),.55);
+function bloom(b){for(const p of petals){const g=ring[p.k],bk=sm(clamp(b*1.7-(4-p.k)*.14,0,1)),t0=g.c+(g.o-g.c)*bk,hw=Math.PI/g.n*1.3,pa=p.geo.attributes.position.array;let q=0;
+for(let a=0;a<=U;a++){const u=a/U,tl=t0+u*u*(.1+.35*bk),rr=g.r+g.L*u*Math.sin(tl),yy=g.L*u*Math.cos(tl),ww=wd(u);
+for(let c=0;c<=V;c++){const v=c/V*2-1,az=p.phi+v*hw*ww,y=yy+.12*g.L*v*v*u*(.3+bk);pa[q++]=rr*Math.sin(az);pa[q++]=y;pa[q++]=rr*Math.cos(az)}}
+p.geo.attributes.position.needsUpdate=true;p.geo.computeVertexNormals()}}
+
+/* stem + leaves */
+const curve=new T.CatmullRomCurve3([new T.Vector3(0,.1,0),new T.Vector3(.04,-1.5,.12),new T.Vector3(.32,-3.2,-.12),new T.Vector3(.05,-5,.06),new T.Vector3(0,-6.2,0)]);
+const gm=new T.MeshLambertMaterial({color:0x34e0a6,emissive:0x0b5a42,side:T.DoubleSide});
+G.add(new T.Mesh(new T.TubeGeometry(curve,40,.07,8,false),gm));
+function leafGeo(L,W){const U2=8,V2=4,p=[],id=[];for(let a=0;a<=U2;a++){const u=a/U2;for(let c=0;c<=V2;c++){const v=c/V2*2-1;p.push(v*W*Math.sin(Math.PI*Math.pow(u,.8)),u*L,-.09*L*u*u-.12*W*v*v)}}
+for(let a=0;a<U2;a++)for(let c=0;c<V2;c++){const i=a*(V2+1)+c;id.push(i,i+1,i+V2+1,i+1,i+V2+2,i+V2+1)}
+const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setIndex(id);g.computeVertexNormals();return g}
+function leaf(geo,pt,ry,rz){const gr=new T.Group();gr.position.copy(pt);gr.rotation.y=ry;const m=new T.Mesh(geo,gm);m.rotation.z=rz;gr.add(m);G.add(gr)}
+const LG=leafGeo(1.7,.55),SG=leafGeo(.75,.2);
+leaf(LG,curve.getPoint(.42),.7,-1.05);leaf(LG,curve.getPoint(.62),.7+Math.PI,-1.1);
+for(let i=0;i<5;i++)leaf(SG,new T.Vector3(0,-.02,0),i*1.2566,-2.4);
+
+/* timeline */
+const cap=document.getElementById("cap"),fin=document.getElementById("fin");
+let t0=performance.now(),lb=-1,shown=false;
+function start(){t0=performance.now();lb=-1;shown=false;fin.classList.remove("show");cap.classList.remove("on");void cap.offsetWidth;cap.classList.add("on")}
+document.getElementById("rp").addEventListener("click",start);
+start();
+function frame(now){requestAnimationFrame(frame);
+const t=(now-t0)/1000;
+const b=sm(clamp((t-1)/8,0,1));if(Math.abs(b-lb)>1e-4){bloom(b);lb=b}
+const z=ease(clamp(t/16,0,1)),out=ease(clamp((t-17)/4,0,1));
+let r=lerp(9.5,3.3,z)+out*1.6;if(cam.aspect<.8)r*=1.25;
+const ang=t*.32+.6,h=lerp(1.2,2.4,z)*(cam.aspect<.8?1.15:1);
+cam.position.set(Math.sin(ang)*r,h,Math.cos(ang)*r);cam.lookAt(0,lerp(-1.6,.15,z),0);
+key.position.set(cam.position.x,cam.position.y+1.5,cam.position.z);
+G.rotation.z=Math.sin(t*.7)*.025;glow.intensity=.8+.25*Math.sin(t*2);
+stars.rotation.y=t*.01;sU.uTime.value=t;updTrail(t);
+if(!shown&&t>17.5){shown=true;fin.classList.add("show")}
+R.render(S,cam)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
